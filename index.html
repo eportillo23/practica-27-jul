@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Crossfade Demo</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        font-family: system-ui;
+        background-image: url("./assets/bk.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        color: #fff;
+      }
+      .navbar {
+        background: rgba(0, 0, 0, 0.75) !important;
+        backdrop-filter: blur(10px);
+      }
+      main {
+        position: relative;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .page {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        justify-content: left;
+        align-items: center;
+        padding: 2rem;
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(1.03);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease,
+          visibility 0.7s;
+        pointer-events: none;
+      }
+      .page.active {
+        opacity: 1;
+        visibility: visible;
+        transform: scale(1);
+        pointer-events: auto;
+      }
+      .content {
+        max-width: 700px;
+        text-align: center;
+      }
+      h1 {
+        font-size: clamp(3rem, 7vw, 5rem);
+        font-weight: 700;
+        margin-bottom: 1rem;
+      }
+      p {
+        font-size: 1.2rem;
+        opacity: 0.85;
+      }
+      .nav-link {
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .nav-link.active {
+        font-weight: bold;
+        color: #0d6efd !important;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+      <div class="container">
+        <a class="navbar-brand fw-bold">Mi Empresa</a>
+        <button
+          class="navbar-toggler"
+          data-bs-toggle="collapse"
+          data-bs-target="#menu"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link active" data-page="0">Inicio</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-page="1">Acerca</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-page="2">Servicios</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-page="3">Contacto</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <section class="page active">
+        <div class="content">
+          <h1>Inicio</h1>
+          <p>Bienvenido a nuestra empresa.</p>
+          <button class="btn btn-primary btn-lg mt-3">Comenzar</button>
+        </div>
+      </section>
+
+      <section class="page">
+        <div class="content">
+          <h1>Acerca</h1>
+          <p>
+            Somos especialistas en desarrollo de software y soluciones
+            digitales.
+          </p>
+        </div>
+      </section>
+
+      <section class="page">
+        <div class="content">
+          <h1>Servicios</h1>
+          <p>
+            Aplicaciones Web<br />Aplicaciones Móviles<br />Consultoría
+            Tecnológica
+          </p>
+        </div>
+      </section>
+
+      <section class="page">
+        <div class="content">
+          <h1>Contacto</h1>
+          <p>contacto@empresa.com</p>
+          <button class="btn btn-light mt-3">Escríbenos</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      const pages = [...document.querySelectorAll(".page")];
+      const links = [...document.querySelectorAll(".nav-link")];
+
+      let current = 0;
+      let busy = false;
+      let touchStart = 0;
+
+      function show(index) {
+        if (index < 0 || index >= pages.length) return;
+        if (index === current) return;
+        if (busy) return;
+
+        busy = true;
+
+        pages[current].classList.remove("active");
+        links[current].classList.remove("active");
+
+        current = index;
+
+        pages[current].classList.add("active");
+        links[current].classList.add("active");
+
+        setTimeout(() => {
+          busy = false;
+        }, 700);
+      }
+
+      function next() {
+        show(current + 1);
+      }
+
+      function prev() {
+        show(current - 1);
+      }
+
+      window.addEventListener(
+        "wheel",
+        (e) => {
+          if (busy) return;
+          if (e.deltaY > 40) next();
+          if (e.deltaY < -40) prev();
+        },
+        { passive: true },
+      );
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") next();
+        if (e.key === "ArrowUp") prev();
+      });
+
+      window.addEventListener("touchstart", (e) => {
+        touchStart = e.touches[0].clientY;
+      });
+
+      window.addEventListener("touchend", (e) => {
+        const end = e.changedTouches[0].clientY;
+        const diff = touchStart - end;
+        if (Math.abs(diff) < 50) return;
+        if (diff > 0) next();
+        else prev();
+      });
+
+      links.forEach((link, i) => {
+        link.onclick = () => show(i);
+      });
+    </script>
+  </body>
+</html>
